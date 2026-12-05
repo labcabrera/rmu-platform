@@ -23,6 +23,7 @@ System_Boundary(rmu, "RMU APIs") {
 System_Ext(keycloak, "Keycloak")
 
 Rel(tactical_board, tactical, "Game details and caller permissions")
+Rel(tactical, tactical_board, "Game deleted (Kafka)")
 Rel(tactical, strategic, "Games, characters")
 Rel(tactical, attack_tables, "Tables")
 Rel(tactical, items, "Items")
