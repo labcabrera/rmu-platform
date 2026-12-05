@@ -115,6 +115,9 @@ services:
   rmu-mfe-tactical:
     restart: unless-stopped
     mem_limit: 64m
+  rmu-mfe-tactical-board:
+    restart: unless-stopped
+    mem_limit: 64m
   rmu-mfe-npcs:
     restart: unless-stopped
     mem_limit: 64m

@@ -101,6 +101,9 @@
 	handle_path /mfe/tactical/* {
 		reverse_proxy rmu-mfe-tactical:80
 	}
+	handle_path /mfe/tactical-board/* {
+		reverse_proxy rmu-mfe-tactical-board:80
+	}
 	handle_path /mfe/npcs/* {
 		reverse_proxy rmu-mfe-npcs:80
 	}

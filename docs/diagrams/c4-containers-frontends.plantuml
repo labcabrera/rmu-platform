@@ -18,13 +18,13 @@ Boundary(frontend, "Frontend") {
             Container(core, "Core", "React", "Realms, races, rules")
             Container(strategic, "Strategic", "React", "Games, characters")
             Container(tactical, "Tactical", "React", "Combat dashboard")
+            Container(tactical_board, "Tactical Board", "React, canvas", "Visual board of a tactical game, optional")
             Container(items, "Items", "React", "Items, treasure tables")
             Container(npcs, "NPCs", "React", "NPCs, creatures")
             Container(spells, "Spells", "React", "Spell lists")
             Container(wiki, "Wiki", "React, Markdown", "Guides of the mechanics, public")
         }
     }
-    Container(tactical_board, "Tactical Board", "React, canvas", "Visual board of a tactical game. Standalone prototype with simulated data, not mounted by the shell yet")
     Container(lib, "React Shared Lib", "React + MUI", "Components, theme and API clients, linked into every micro-frontend")
 }
 
@@ -39,7 +39,6 @@ Rel(apps, lib, "All depend on", "link: dependency")
 Rel(apps, assets, "Images and locales")
 Rel(apps, apis, "REST with the user token")
 Rel(shell, keycloak, "Login", "OIDC, PKCE")
-Rel(tactical_board, apis, "Planned: board layout", "/api/tactical-board/v1")
 
 SHOW_LEGEND()
 @enduml

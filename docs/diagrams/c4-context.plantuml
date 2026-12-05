@@ -10,7 +10,7 @@ UpdateElementStyle(external_system, $bgColor="#96b6beff")
 Person(user, "User", "Players and game masters")
 
 System(gateway, "Gateway", "Caddy. Single origin: /, /mfe/<name>/, /api/<name>/, /sso/, /media/")
-System(frontend, "Micro-frontends", "React + Module Federation: shell (host) and the core, strategic, tactical, items, npcs, spells and wiki remotes, on the shared lib. Tactical board prototype, standalone")
+System(frontend, "Micro-frontends", "React + Module Federation: shell (host) and the core, strategic, tactical, tactical board, items, npcs, spells and wiki remotes, on the shared lib")
 System(assets, "Assets", "Static images and locales")
 System(apis, "RMU APIs", "11 APIs (NestJS, NPC Names in Node.js), one per domain")
 

@@ -88,7 +88,7 @@ Every service lives in its own repository and publishes its own image. `rmu-plat
 
 |===
 
-Tactical Board stores layout data in MongoDB and reads game details and permissions from Tactical over HTTP with the caller's token (workspace spec 104). Its gateway endpoint is `/api/tactical-board/v1/tactical-boards/{gameId}`.
+Tactical Board stores layout data in MongoDB and reads game details and permissions from Tactical over HTTP with the caller's token (workspace spec 104). Its gateway endpoint is `/api/tactical-board/v1/tactical-boards/{gameId}`. The Tactical Board MFE (`/tactical-board/games/{gameId}`) reads and saves the layout, and the combat dashboard of the Tactical MFE asks it whether the game has a board (workspace spec 105).
 The service starts with the `apis` profile. Set `RMU_API_TACTICAL_BOARD_VERSION` to select the image tag.
 
 Core, Strategic, Tactical, Items, NPCs, Spells and Users use MongoDB and Kafka. Media stores metadata in MongoDB and images in S3. Attack Tables serves files from its container and NPC Names generates names on demand. The NestJS APIs share the platform and conventions of the `rmu-api-core` template (Node 24, pnpm, native ESM, Vitest, the HTTP error contract and optimistic concurrency; workspace specs 014, 015, 018 and 020), and compose runs them with `init: true` so `SIGTERM` reaches Node.
@@ -153,6 +153,11 @@ When adding a service, follow the same pattern and add it to this table, `compos
 |8083
 |`tactical` / `./TacticalApp`
 |link:https://github.com/labcabrera/rmu-mfe-tactical[rmu-mfe-tactical]
+
+|Tactical Board
+|8086
+|`tacticalBoard` / `./TacticalBoardApp`
+|link:https://github.com/labcabrera/rmu-mfe-tactical-board[rmu-mfe-tactical-board]
 
 |NPCs
 |8084

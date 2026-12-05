@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `compose.yaml`: only `include:`s the files under `compose/`, one per layer. Every service belongs to a profile:
   - `compose/infrastructure.yaml` (`infrastructure`): mongo, postgres, keycloak (served under `/sso`), kafka, mailpit (Keycloak SMTP, UI `:8025`), rmu-s3 (SeaweedFS, the S3 of the images users upload, ADR 0011) with its `rmu-s3-init` bucket setup, and the volumes.
   - `compose/apis.yaml` (`apis`): every API, with `x-api-common`/`x-iam-env`/`x-kafka-env`/`x-log-env` anchors.
-  - `compose/mfes.yaml` (`mfes`): the shell, the six remotes and assets as static nginx images, no host ports, runtime config through an `x-mfe-env` anchor.
+  - `compose/mfes.yaml` (`mfes`): the shell, the remotes and assets as static nginx images, no host ports, runtime config through an `x-mfe-env` anchor.
   - `compose/tools.yaml` (`tools`): rmu-kafka-ui.
   - `compose/gateway.yaml` (`gateway`): Caddy, with its routes in `compose/config/caddy/Caddyfile`. Shell at `/`, remotes at `/mfe/<name>/`, APIs at `/api/<name>/`, Keycloak at `/sso/`.
   - `compose/observability.yaml` (`observability`): `grafana/otel-lgtm`.
@@ -54,7 +54,7 @@ Local endpoints: Keycloak `http://localhost/sso` through the gateway (issuer `ht
 
 ## Architecture
 
-- **Frontend**: React MFEs using Webpack Module Federation. `rmu-mfe-shell` handles OIDC login against Keycloak and composes the domain MFEs (core, strategic, tactical, items, npcs, spells) and the public wiki (`rmu-mfe-wiki`, `/wiki`). Static assets come from `rmu-mfe-assets`. Contract and env vars are in `docs/architecture/frontends.adoc`.
+- **Frontend**: React MFEs using Webpack Module Federation. `rmu-mfe-shell` handles OIDC login against Keycloak and composes the domain MFEs (core, strategic, tactical, items, npcs, spells), the board of a tactical game (`rmu-mfe-tactical-board`, remote `tacticalBoard`, `/tactical-board`, workspace spec 105) and the public wiki (`rmu-mfe-wiki`, `/wiki`). Static assets come from `rmu-mfe-assets`. Contract and env vars are in `docs/architecture/frontends.adoc`.
 - **APIs**: mostly NestJS, plus NPC Names (Node.js); Attack Tables is NestJS without Mongo or Kafka (workspace spec 035). The Python Attack API was retired (tactical computes attacks since workspace spec 003). Each domain API owns its own Mongo database (`rmu-core`, `rmu-strategic`, ...) on a shared Mongo instance. APIs call each other over HTTP at `http://rmu-api-<name>:<port>/v1` and exchange Kafka events on `internal.<service>.<entity>.<event>.v1` topics (auto-created, 1 partition locally).
 - **Ports**: core 3001, strategic 3002, tactical 3003, attack-tables 3005, items 3006, npc-names 3007, npcs 3008, spells 3009, users 3010, media 3011, tactical-board 3013. The full catalog is in `docs/architecture/services.adoc`.
 - **Auth**: Keycloak realm `rmu` (Postgres-backed). Terraform creates two clients:
