@@ -43,6 +43,7 @@
   "rmu-media": "never",
   "rmu-strategic": "never",
   "rmu-tactical": "never",
+  "rmu-tactical-board": "never",
   "rmu-users": "never",
   "rmu-platform": "never"
 }
