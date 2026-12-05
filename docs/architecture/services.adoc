@@ -79,9 +79,19 @@ Every service lives in its own repository and publishes its own image. `rmu-plat
 |link:https://github.com/labcabrera/rmu-api-media[rmu-api-media] +
 `labcabrera/rmu-api-media`
 
+|Tactical Board
+|3013
+|`rmu-tactical-board`
+|Tactical
+|link:https://github.com/labcabrera/rmu-api-tactical-board[rmu-api-tactical-board] +
+`labcabrera/rmu-api-tactical-board`
+
 |===
 
-All APIs except Attack Tables and NPC Names depend on MongoDB and Kafka (Media gets the Kafka settings, but neither publishes nor consumes events). The NestJS APIs share the platform and conventions of the `rmu-api-core` template (Node 24, pnpm, native ESM, Vitest, the HTTP error contract and optimistic concurrency; workspace specs 014, 015, 018 and 020), and compose runs them with `init: true` so `SIGTERM` reaches Node.
+Tactical Board stores layout data in MongoDB and reads game details and permissions from Tactical over HTTP with the caller's token (workspace spec 104). Its gateway endpoint is `/api/tactical-board/v1/tactical-boards/{gameId}`.
+The service starts with the `apis` profile. Set `RMU_API_TACTICAL_BOARD_VERSION` to select the image tag.
+
+Core, Strategic, Tactical, Items, NPCs, Spells and Users use MongoDB and Kafka. Media stores metadata in MongoDB and images in S3. Attack Tables serves files from its container and NPC Names generates names on demand. The NestJS APIs share the platform and conventions of the `rmu-api-core` template (Node 24, pnpm, native ESM, Vitest, the HTTP error contract and optimistic concurrency; workspace specs 014, 015, 018 and 020), and compose runs them with `init: true` so `SIGTERM` reaches Node.
 
 === Environment convention
 

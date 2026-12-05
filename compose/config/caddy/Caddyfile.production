@@ -56,6 +56,9 @@
 	handle_path /api/tactical/* {
 		reverse_proxy rmu-api-tactical:3003
 	}
+	handle_path /api/tactical-board/* {
+		reverse_proxy rmu-api-tactical-board:3013
+	}
 	handle_path /api/attack-tables/* {
 		reverse_proxy rmu-api-attack-tables:3005
 	}

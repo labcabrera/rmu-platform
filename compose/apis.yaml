@@ -1,6 +1,6 @@
 # Backend APIs, consumed as published images. Pin versions with RMU_API_<NAME>_VERSION in .env.
-# Every API depends on rmu-mongo and rmu-kafka, so enable this profile together with
-# `infrastructure`. Services call each other at http://rmu-api-<name>:<port>/v1.
+# Enable this profile together with `infrastructure` for Mongo and Kafka dependencies.
+# Services call each other at http://rmu-api-<name>:<port>/v1.
 #
 # Variable names follow the RMU convention (docs/architecture/configuration.adoc): RMU_MONGO_<NAME>_URI,
 # RMU_IAM_*, RMU_KAFKA_*, RMU_API_<NAME>_URI and RMU_<NAME>_<SETTING>. A few APIs still read an older
@@ -111,6 +111,25 @@ services:
       RMU_API_ATTACK_TABLES_URI: http://rmu-api-attack-tables:3005/v1
       # The tactical dashboard polls several resources per action; 300 requests/min is not enough.
       RMU_THROTTLE_LIMIT: 1000
+
+  rmu-api-tactical-board:
+    <<: *api-common
+    image: labcabrera/rmu-api-tactical-board:${RMU_API_TACTICAL_BOARD_VERSION:-latest}
+    container_name: rmu-api-tactical-board
+    init: true
+    depends_on:
+      rmu-mongo:
+        condition: service_healthy
+    environment:
+      <<: *log-env
+      PORT: 3013
+      RMU_MONGO_TACTICAL_BOARD_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-tactical-board?authSource=admin
+      RMU_API_TACTICAL_URI: http://rmu-api-tactical:3003/v1
+      RMU_IAM_URI: ${RMU_MFE_IAM_URI:-/sso}
+      RMU_IAM_REALM: ${RMU_IAM_REALM}
+      RMU_IAM_ISSUER_URI: ${RMU_IAM_ISSUER_URI}
+      RMU_IAM_AUDIENCE: ${RMU_IAM_AUDIENCE}
+      RMU_IAM_JWK_URI: ${RMU_IAM_BASE_URI}/realms/${RMU_IAM_REALM}/protocol/openid-connect/certs
 
   rmu-api-attack-tables:
     image: labcabrera/rmu-api-attack-tables:${RMU_API_ATTACK_TABLES_VERSION:-latest}
