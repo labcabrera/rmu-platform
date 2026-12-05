@@ -18,6 +18,7 @@ x-mfe-env: &mfe-env
   RMU_MFE_CORE_PUBLIC_PATH: /mfe/core/
   RMU_MFE_STRATEGIC_PUBLIC_PATH: /mfe/strategic/
   RMU_MFE_TACTICAL_PUBLIC_PATH: /mfe/tactical/
+  RMU_MFE_TACTICAL_BOARD_PUBLIC_PATH: /mfe/tactical-board/
   RMU_MFE_NPCS_PUBLIC_PATH: /mfe/npcs/
   RMU_MFE_ITEMS_PUBLIC_PATH: /mfe/items/
   RMU_MFE_SPELLS_PUBLIC_PATH: /mfe/spells/
@@ -25,6 +26,7 @@ x-mfe-env: &mfe-env
   RMU_API_CORE_URI: /api/core/v1
   RMU_API_STRATEGIC_URI: /api/strategic/v1
   RMU_API_TACTICAL_URI: /api/tactical/v1
+  RMU_API_TACTICAL_BOARD_URI: /api/tactical-board/v1
   RMU_API_ATTACK_TABLES_URI: /api/attack-tables/v1
   RMU_API_ITEMS_URI: /api/items/v1
   RMU_API_NPC_NAMES_URI: /api/npc-names/v1
@@ -75,6 +77,12 @@ services:
     <<: *mfe-common
     image: labcabrera/rmu-mfe-tactical:${RMU_MFE_TACTICAL_VERSION:-latest}
     container_name: rmu-mfe-tactical
+
+  # The visual board of a tactical game (workspace spec 105). No published image yet: tag `local`.
+  rmu-mfe-tactical-board:
+    <<: *mfe-common
+    image: labcabrera/rmu-mfe-tactical-board:${RMU_MFE_TACTICAL_BOARD_VERSION:-local}
+    container_name: rmu-mfe-tactical-board
 
   rmu-mfe-npcs:
     <<: *mfe-common

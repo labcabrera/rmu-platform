@@ -3,7 +3,7 @@
 #   /                 rmu-mfe-shell            fallback: dev server on the host :8080
 #   /mfe/<name>/      rmu-mfe-<name>           fallback: dev server on the host (core :8089, strategic :8082,
 #                                              tactical :8083, npcs :8084, spells :8087, items :8088,
-#                                              wiki :8085, assets :4000)
+#                                              wiki :8085, tactical-board :8086, assets :4000)
 #   /api/<name>/      rmu-api-<name>:<port>
 #   /sso/             rmu-keycloak:8080/sso/  (path kept: Keycloak runs with KC_HTTP_RELATIVE_PATH=/sso)
 #
@@ -85,6 +85,11 @@
 	}
 	handle_path /mfe/tactical/* {
 		reverse_proxy rmu-mfe-tactical:80 host.docker.internal:8083 {
+			import mfe_upstream
+		}
+	}
+	handle_path /mfe/tactical-board/* {
+		reverse_proxy rmu-mfe-tactical-board:80 host.docker.internal:8086 {
 			import mfe_upstream
 		}
 	}

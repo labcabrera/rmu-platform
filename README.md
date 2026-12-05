@@ -81,6 +81,7 @@ Details: [Services catalog](docs/architecture/services.adoc) and [Configuration 
 | [Core](https://github.com/labcabrera/rmu-mfe-core) | `/core/*` | `/mfe/core/` | 8089 |
 | [Strategic](https://github.com/labcabrera/rmu-mfe-strategic) | `/strategic/*` | `/mfe/strategic/` | 8082 |
 | [Tactical](https://github.com/labcabrera/rmu-mfe-tactical) | `/tactical/*` | `/mfe/tactical/` | 8083 |
+| [Tactical Board](https://github.com/labcabrera/rmu-mfe-tactical-board) | `/tactical-board/*` | `/mfe/tactical-board/` | 8086 |
 | [NPCs](https://github.com/labcabrera/rmu-mfe-npcs) | `/npcs/*` | `/mfe/npcs/` | 8084 |
 | [Wiki](https://github.com/labcabrera/rmu-mfe-wiki) (public) | `/wiki/*` | `/mfe/wiki/` | 8085 |
 | [Spells](https://github.com/labcabrera/rmu-mfe-spells) | `/spells/*` | `/mfe/spells/` | 8087 |
@@ -89,7 +90,7 @@ Details: [Services catalog](docs/architecture/services.adoc) and [Configuration 
 
 - Every micro-frontend depends on [`rmu-react-shared-lib`](https://github.com/labcabrera/rmu-react-shared-lib) (components, theme and API clients) as a `link:` dependency, with pnpm.
 - No URL is baked into the bundles: each image renders `env-config.js` from the container environment, and the remotes read the shell's.
-- [Tactical Board](https://github.com/labcabrera/rmu-mfe-tactical-board) is still a standalone prototype (dev server on port 3012): it is not a remote of the shell and has no gateway route.
+- [Tactical Board](https://github.com/labcabrera/rmu-mfe-tactical-board) is the optional visual board of a tactical game, opened from the combat dashboard. Its dev server also serves a standalone prototype with simulated data.
 
 Details: [Frontends](docs/architecture/frontends.adoc).
 
