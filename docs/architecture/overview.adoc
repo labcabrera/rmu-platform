@@ -91,6 +91,10 @@ APIs publish domain events and react to the events of other domains, for example
 |Tactical
 |`action.created` (every action event)
 |None yet.
+|Tactical
+|`game.deleted`
+|Tactical Board: deletes the board of the game (spec 108).
+
 |===
 * Kafka UI (`tools` profile, http://localhost:8091) shows topics and messages.
 
