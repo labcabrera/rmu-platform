@@ -93,6 +93,17 @@ The service starts with the `apis` profile. Set `RMU_API_TACTICAL_BOARD_VERSION`
 
 Core, Strategic, Tactical, Items, NPCs, Spells and Users use MongoDB and Kafka. Media stores metadata in MongoDB and images in S3. Attack Tables serves files from its container and NPC Names generates names on demand. The NestJS APIs share the platform and conventions of the `rmu-api-core` template (Node 24, pnpm, native ESM, Vitest, the HTTP error contract and optimistic concurrency; workspace specs 014, 015, 018 and 020), and compose runs them with `init: true` so `SIGTERM` reaches Node.
 
+=== Live updates of the tactical mode
+
+Two players of the same game see each other's changes without refreshing (workspace spec 111). Tactical and Tactical Board each offer a server-sent stream for whoever reads the game:
+
+* `/api/tactical/v1/tactical-games/{gameId}/events`: the game, its actions and its actor rounds;
+* `/api/tactical-board/v1/tactical-boards/{gameId}/events`: the layout, the positions and the movements of its board.
+
+A stream carries only notices: what changed, in which entity, who did it and from which browser tab (`X-RMU-Client`, a header every request of the MFEs carries). The data is read again through the REST endpoints, where permissions are checked. The combat dashboard of the Tactical MFE listens to the first stream and the Tactical Board MFE to both; they read again what a notice touches and tell the user who did what. The stream is read with `fetch`, so the access token travels in the `Authorization` header and never in the URL; the API ends it when that token expires and the MFE opens it again with the renewed one.
+
+The streams are kept in the memory of each API, which is enough while each runs as one replica; with more, the notices would have to reach every replica (for instance through Kafka). The gateway does not buffer these two routes (`flush_interval -1`), and the throttler does not count the streams. Each open view of a game holds one connection per stream, which matters behind HTTP/1.1 (six connections per origin in a browser): the gateway serves HTTP/2 over TLS in production.
+
 === Environment convention
 
 APIs are configured through `RMU_*` variables. In `compose/apis.yaml` they are built from the shared values in `.env`:

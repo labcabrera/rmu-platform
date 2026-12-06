@@ -38,10 +38,16 @@
 		reverse_proxy rmu-api-strategic:3002
 	}
 	handle_path /api/tactical/* {
-		reverse_proxy rmu-api-tactical:3003
+		# Server-sent events of the live updates (workspace spec 111): nothing is held back.
+		reverse_proxy rmu-api-tactical:3003 {
+			flush_interval -1
+		}
 	}
 	handle_path /api/tactical-board/* {
-		reverse_proxy rmu-api-tactical-board:3013
+		# Server-sent events of the live updates (workspace spec 111): nothing is held back.
+		reverse_proxy rmu-api-tactical-board:3013 {
+			flush_interval -1
+		}
 	}
 	handle_path /api/attack-tables/* {
 		reverse_proxy rmu-api-attack-tables:3005
