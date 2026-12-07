@@ -85,6 +85,7 @@ The variables that change against `.env.example`:
 |`LOG_LEVEL` |`info`
 |`RMU_ADMIN_*_URI` |Empty, except `RMU_ADMIN_GRAFANA_URI` (the Grafana Cloud stack): Kafka UI does not run, and the Keycloak console goes through the tunnel
 |`RMU_GRAFANA_CLOUD_*` |Endpoints, users and token of the Grafana Cloud stack (<<_monitoring>>)
+|`RMU_TELEMETRY_*` |`RMU_TELEMETRY_OTLP_URI=http://rmu-alloy:4318` turns on the telemetry of the services with OpenTelemetry; the environment name and the share of traces kept (<<_monitoring>>)
 |`RMU_BACKUP_*` |The restic repository in R2, its password and the R2 key (<<_backups>>)
 |===
 
@@ -216,13 +217,14 @@ Images and the translated texts of the catalog come with the `rmu-mfe-assets` im
 * host metrics (CPU, memory, disk, network) and container metrics (CPU, memory against the limit, starts, OOM);
 * the metrics of Caddy (requests, codes, latency; an internal `:9180` site) and of Keycloak (management port 9000);
 * the logs of every `rmu-*` container, labelled `service`, `container` and `level`. The Caddy access log leaves out headers and the sign-in `code` and `state`, and masks client addresses to their /16;
-* `rmu_backup_*`, the result of the nightly backup (<<_backups>>).
+* `rmu_backup_*`, the result of the nightly backup (<<_backups>>);
+* the traces, metrics and logs of the services with OpenTelemetry (`rmu-api-core`), which push them to `rmu-alloy:4318` over OTLP when `RMU_TELEMETRY_OTLP_URI` is set. Alloy forwards them to the OTLP gateway of the stack, and stops reading the Docker logs of those containers so that no line arrives twice.
 
-Each source keeps only the metrics the dashboard and the alerts use: about 500 series, far from the 10,000 of the free plan. Add a metric to its allowlist in `config.alloy` before using it in a panel.
+Each source keeps only the metrics the dashboard and the alerts use: about 500 series, far from the 10,000 of the free plan. Add a metric to its allowlist in `config.alloy` before using it in a panel. The metrics that arrive over OTLP have their own allowlist (`otelcol.processor.filter`): the request histograms of a service have one set of buckets per route, method and status, so their series grow with the routes in use.
 
 **Setting it up:**
 
-. In the Grafana Cloud portal, from the *Details* pages of the stack's Prometheus and Loki, copy the URLs and the users into `RMU_GRAFANA_CLOUD_*` of `.env.production`. Create one access policy token with `metrics:write` and `logs:write` for `RMU_GRAFANA_CLOUD_TOKEN`.
+. In the Grafana Cloud portal, from the *Details* pages of the stack's Prometheus and Loki, copy the URLs and the users into `RMU_GRAFANA_CLOUD_*` of `.env.production`; the *Configure* page of OpenTelemetry gives `RMU_GRAFANA_CLOUD_OTLP_URI` and its instance id, `RMU_GRAFANA_CLOUD_OTLP_USER`. Create one access policy token with `metrics:write`, `logs:write` and `traces:write` for `RMU_GRAFANA_CLOUD_TOKEN`.
 . `make prod-up`: the `monitoring` profile is in `COMPOSE_PROFILES`.
 . Follow link:../../monitoring/alerts.md[`monitoring/alerts.md`]: the email contact point, the rules (`monitoring/alerts/rmu-rules.yaml`), the two Synthetic Monitoring checks and the dashboard (`monitoring/dashboards/rmu-overview.json`).
 
@@ -240,6 +242,8 @@ RMU_GRAFANA_CLOUD_PROMETHEUS_URI=http://rmu-otel:9090/api/v1/write
 RMU_GRAFANA_CLOUD_LOKI_URI=http://rmu-otel:3100/loki/api/v1/push
 RMU_GRAFANA_CLOUD_PROMETHEUS_USER=local
 RMU_GRAFANA_CLOUD_LOKI_USER=local
+RMU_GRAFANA_CLOUD_OTLP_URI=http://rmu-otel:4318
+RMU_GRAFANA_CLOUD_OTLP_USER=local
 RMU_GRAFANA_CLOUD_TOKEN=local
 ----
 
