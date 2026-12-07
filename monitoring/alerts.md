@@ -28,6 +28,10 @@ ruler of the Grafana Cloud stack, and Grafana Cloud sends the notifications by e
    (confirm the limit in the account). The TLS metrics of the checks feed the certificate alert.
 4. **Dashboard:** *Dashboards → New → Import*, upload [`dashboards/rmu-overview.json`](dashboards/rmu-overview.json)
    and pick the stack's Prometheus and Loki data sources.
+5. **Dashboard of the APIs:** import [`dashboards/rmu-apis.json`](dashboards/rmu-apis.json) the same way, and pick
+   the stack's Prometheus, Loki and Tempo data sources. It shows what the APIs push with OpenTelemetry: requests,
+   latency and errors by service and by route, their outgoing calls and MongoDB connections, the Node.js runtime,
+   the logs and the slowest traces. It is empty until `RMU_TELEMETRY_OTLP_URI` is set.
 
 ## The rules
 
