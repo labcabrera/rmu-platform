@@ -179,14 +179,14 @@ To try a local build of an MFE, `make docker-build` in its repository tags `labc
 
 The `observability` profile runs `grafana/otel-lgtm` with the Loki, Prometheus, Tempo and Pyroscope datasources already provisioned. Grafana is at http://localhost:3000 (admin/admin).
 
-`rmu-api-core`, `rmu-api-strategic` and `rmu-api-tactical` send traces, metrics and logs with OpenTelemetry when `RMU_TELEMETRY_OTLP_URI` is set in `.env`; the other APIs are not instrumented. To see them in the local Grafana:
+The NestJS APIs (all but `rmu-api-npc-names`) send traces, metrics and logs with OpenTelemetry when `RMU_TELEMETRY_OTLP_URI` is set in `.env`. To see them in the local Grafana:
 
 [source,properties]
 ----
 RMU_TELEMETRY_OTLP_URI=http://rmu-otel:4318
 ----
 
-Then start the collector and recreate the APIs: `docker compose --profile observability up -d rmu-otel rmu-api-core rmu-api-strategic rmu-api-tactical`. Empty again turns it off.
+Then start the collector and recreate the APIs: `docker compose --profile observability up -d rmu-otel` and `make up`. Empty again turns it off.
 
 == Troubleshooting
 
