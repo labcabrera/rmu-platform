@@ -218,7 +218,7 @@ Images and the translated texts of the catalog come with the `rmu-mfe-assets` im
 * the metrics of Caddy (requests, codes, latency; an internal `:9180` site) and of Keycloak (management port 9000);
 * the logs of every `rmu-*` container, labelled `service`, `container` and `level`. The Caddy access log leaves out headers and the sign-in `code` and `state`, and masks client addresses to their /16;
 * `rmu_backup_*`, the result of the nightly backup (<<_backups>>);
-* the traces, metrics and logs of the services with OpenTelemetry (`rmu-api-core`), which push them to `rmu-alloy:4318` over OTLP when `RMU_TELEMETRY_OTLP_URI` is set. Alloy forwards them to the OTLP gateway of the stack, and stops reading the Docker logs of those containers so that no line arrives twice.
+* the traces, metrics and logs of the APIs with OpenTelemetry (`rmu-api-core`, `rmu-api-strategic` and `rmu-api-tactical`), which push them to `rmu-alloy:4318` over OTLP when `RMU_TELEMETRY_OTLP_URI` is set. Alloy forwards them to the OTLP gateway of the stack, and stops reading the Docker logs of those containers so that no line arrives twice.
 
 Each source keeps only the metrics the dashboard and the alerts use: about 500 series, far from the 10,000 of the free plan. Add a metric to its allowlist in `config.alloy` before using it in a panel. The metrics that arrive over OTLP have their own allowlist (`otelcol.processor.filter`): the request histograms of a service have one set of buckets per route, method and status, so their series grow with the routes in use.
 

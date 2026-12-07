@@ -51,6 +51,15 @@ x-kafka-env: &kafka-env
 x-log-env: &log-env
   LOG_LEVEL: ${LOG_LEVEL}
 
+# OpenTelemetry (workspace spec 113), for the APIs that have it: traces, metrics and logs pushed to a collector. Off
+# while RMU_TELEMETRY_OTLP_URI is empty; http://rmu-alloy:4318 sends them to Grafana Cloud through Alloy. Each
+# service adds its OTEL_SERVICE_NAME, and its container to RMU_MONITORING_OTLP_CONTAINERS in monitoring.yaml.
+x-telemetry-env: &telemetry-env
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${RMU_TELEMETRY_OTLP_URI:-}
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${RMU_TELEMETRY_ENVIRONMENT:-local}
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: ${RMU_TELEMETRY_TRACES_RATIO:-1}
+
 services:
   rmu-api-core:
     <<: *api-common
@@ -61,20 +70,14 @@ services:
     ports:
       - "3001:3001"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
       PORT: 3001
       RMU_MONGO_CORE_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-core?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-core
       RMU_KAFKA_CONSUMER_GROUP_ID: rmu-api-core-consumer
       # Friendships, to share realms only with friends (workspace spec 069).
       RMU_API_USERS_URI: http://rmu-api-users:3010/v1
-      # OpenTelemetry (workspace spec 113): traces, metrics and logs pushed to a collector. Off while
-      # RMU_TELEMETRY_OTLP_URI is empty; http://rmu-alloy:4318 sends them to Grafana Cloud through Alloy.
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${RMU_TELEMETRY_OTLP_URI:-}
       OTEL_SERVICE_NAME: rmu-api-core
-      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${RMU_TELEMETRY_ENVIRONMENT:-local}
-      OTEL_TRACES_SAMPLER: parentbased_traceidratio
-      OTEL_TRACES_SAMPLER_ARG: ${RMU_TELEMETRY_TRACES_RATIO:-1}
 
   rmu-api-strategic:
     <<: *api-common
@@ -84,7 +87,8 @@ services:
     ports:
       - "3002:3002"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-strategic
       PORT: 3002
       RMU_MONGO_STRATEGIC_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-strategic?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-strategic
@@ -106,7 +110,8 @@ services:
     ports:
       - "3003:3003"
     environment:
-      <<: [*iam-env, *kafka-env]
+      <<: [*iam-env, *kafka-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-tactical
       PORT: 3003
       RMU_MONGO_TACTICAL_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-tactical?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-tactical

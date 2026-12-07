@@ -31,7 +31,7 @@ services:
       RMU_GRAFANA_CLOUD_TOKEN: ${RMU_GRAFANA_CLOUD_TOKEN:-}
       # Containers that send their logs over OTLP and are left out of the Docker log collection: the services
       # with telemetry, when it is on.
-      RMU_MONITORING_OTLP_CONTAINERS: ${RMU_TELEMETRY_OTLP_URI:+rmu-api-core}
+      RMU_MONITORING_OTLP_CONTAINERS: ${RMU_TELEMETRY_OTLP_URI:+rmu-api-core|rmu-api-strategic|rmu-api-tactical}
       # `instance` label of every series and log line: the host in production.
       RMU_MONITORING_INSTANCE: ${RMU_PUBLIC_HOST:-localhost}
     volumes:
