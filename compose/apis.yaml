@@ -130,7 +130,8 @@ services:
     container_name: rmu-api-tactical-board
     init: true
     environment:
-      <<: [*kafka-env, *log-env]
+      <<: [*kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-tactical-board
       PORT: 3013
       # Only consumes: the board of a deleted tactical game goes with it (workspace spec 108).
       RMU_KAFKA_CLIENT_ID: rmu-api-tactical-board
@@ -154,7 +155,8 @@ services:
     ports:
       - "3005:3005"
     environment:
-      <<: [*iam-env, *log-env]
+      <<: [*iam-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-attack-tables
       PORT: 3005
       RMU_ATTACK_TABLES_DIR: /data/tables
       # rmu-api-tactical looks up several tables per action.
@@ -174,7 +176,8 @@ services:
     ports:
       - "3006:3006"
     environment:
-      <<: [*iam-env, *kafka-env]
+      <<: [*iam-env, *kafka-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-items
       PORT: 3006
       RMU_MONGO_ITEMS_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-items?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-items
@@ -204,7 +207,8 @@ services:
     ports:
       - "3008:3008"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-npcs
       PORT: 3008
       RMU_MONGO_NPCS_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-npcs?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-npcs
@@ -219,7 +223,8 @@ services:
     ports:
       - "3009:3009"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-spells
       PORT: 3009
       RMU_MONGO_SPELLS_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-spells?authSource=admin
       RMU_API_CORE_URI: http://rmu-api-core:3001/v1
@@ -234,7 +239,8 @@ services:
     ports:
       - "3010:3010"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-users
       PORT: 3010
       RMU_MONGO_USERS_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-users?authSource=admin
       RMU_IAM_ADMIN_URI: ${RMU_IAM_BASE_URI}/admin/realms/${RMU_IAM_REALM}
@@ -252,7 +258,8 @@ services:
     ports:
       - "3011:3011"
     environment:
-      <<: [*iam-env, *kafka-env, *log-env]
+      <<: [*iam-env, *kafka-env, *log-env, *telemetry-env]
+      OTEL_SERVICE_NAME: rmu-api-media
       PORT: 3011
       RMU_MONGO_MEDIA_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@rmu-mongo:27017/rmu-media?authSource=admin
       RMU_KAFKA_CLIENT_ID: rmu-api-media
