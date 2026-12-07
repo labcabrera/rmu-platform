@@ -3,6 +3,8 @@
 #   - the logs of every container (label `service`),
 #   - the metrics of Caddy (rmu-gateway:9180) and Keycloak (management port 9000),
 #   - the result of the nightly backup (textfile collector, written by scripts/prod-backup.sh).
+#   - the traces, metrics and logs the services with OpenTelemetry push to it over OTLP (ports 4317 and 4318, inside
+#     the network only; workspace spec 113).
 # Pipeline in monitoring/alloy/config.alloy; the Grafana Cloud endpoints and token come from RMU_GRAFANA_CLOUD_*.
 # Alloy's UI and API listen on 12345 inside the network only (the port is not published).
 services:
@@ -22,7 +24,14 @@ services:
       RMU_GRAFANA_CLOUD_PROMETHEUS_USER: ${RMU_GRAFANA_CLOUD_PROMETHEUS_USER:-}
       RMU_GRAFANA_CLOUD_LOKI_URI: ${RMU_GRAFANA_CLOUD_LOKI_URI:-}
       RMU_GRAFANA_CLOUD_LOKI_USER: ${RMU_GRAFANA_CLOUD_LOKI_USER:-}
+      # OTLP gateway of the stack and its instance id; the token is the same (it also needs traces:write). The
+      # defaults only let Alloy load its configuration when they are not set and no service sends telemetry.
+      RMU_GRAFANA_CLOUD_OTLP_URI: ${RMU_GRAFANA_CLOUD_OTLP_URI:-http://127.0.0.1:4318}
+      RMU_GRAFANA_CLOUD_OTLP_USER: ${RMU_GRAFANA_CLOUD_OTLP_USER:-unset}
       RMU_GRAFANA_CLOUD_TOKEN: ${RMU_GRAFANA_CLOUD_TOKEN:-}
+      # Containers that send their logs over OTLP and are left out of the Docker log collection: the services
+      # with telemetry, when it is on.
+      RMU_MONITORING_OTLP_CONTAINERS: ${RMU_TELEMETRY_OTLP_URI:+rmu-api-core}
       # `instance` label of every series and log line: the host in production.
       RMU_MONITORING_INSTANCE: ${RMU_PUBLIC_HOST:-localhost}
     volumes:

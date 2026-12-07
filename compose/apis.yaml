@@ -68,6 +68,13 @@ services:
       RMU_KAFKA_CONSUMER_GROUP_ID: rmu-api-core-consumer
       # Friendships, to share realms only with friends (workspace spec 069).
       RMU_API_USERS_URI: http://rmu-api-users:3010/v1
+      # OpenTelemetry (workspace spec 113): traces, metrics and logs pushed to a collector. Off while
+      # RMU_TELEMETRY_OTLP_URI is empty; http://rmu-alloy:4318 sends them to Grafana Cloud through Alloy.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${RMU_TELEMETRY_OTLP_URI:-}
+      OTEL_SERVICE_NAME: rmu-api-core
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${RMU_TELEMETRY_ENVIRONMENT:-local}
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: ${RMU_TELEMETRY_TRACES_RATIO:-1}
 
   rmu-api-strategic:
     <<: *api-common

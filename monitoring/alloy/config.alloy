@@ -4,6 +4,8 @@
 //   containers (cAdvisor) ┼─ allowlist ─▶ prometheus.remote_write ─▶ Grafana Cloud Prometheus
 //   Caddy, Keycloak ──────┘
 //   container logs ─────────────────────▶ loki.write ─────────────▶ Grafana Cloud Logs
+//   APIs with OpenTelemetry (OTLP) ─ allowlist of metrics ─▶ otelcol.exporter.otlphttp ─▶ Grafana Cloud OTLP
+//                                                            (traces, metrics and logs)
 //
 // The free plan allows about 10,000 active series: every source keeps only the metrics the dashboard and the
 // alerts use (monitoring/dashboards/rmu-overview.json, monitoring/alerts.md). Add a metric to its allowlist
@@ -36,6 +38,59 @@ loki.write "cloud" {
     }
   }
   external_labels = { instance = sys.env("RMU_MONITORING_INSTANCE") }
+}
+
+otelcol.auth.basic "cloud" {
+  username = sys.env("RMU_GRAFANA_CLOUD_OTLP_USER")
+  password = sys.env("RMU_GRAFANA_CLOUD_TOKEN")
+}
+
+otelcol.exporter.otlphttp "cloud" {
+  client {
+    endpoint = sys.env("RMU_GRAFANA_CLOUD_OTLP_URI")
+    auth     = otelcol.auth.basic.cloud.handler
+  }
+}
+
+// --- Services with OpenTelemetry (workspace spec 113) --------------------------------------------------------
+//
+// The services push traces, metrics and logs to rmu-alloy:4318 (OTLP over HTTP) or :4317 (gRPC), inside the
+// network only. A service sends nothing until its OTEL_EXPORTER_OTLP_ENDPOINT is set (RMU_TELEMETRY_OTLP_URI).
+
+otelcol.receiver.otlp "services" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  output {
+    traces  = [otelcol.processor.batch.services.input]
+    logs    = [otelcol.processor.batch.services.input]
+    metrics = [otelcol.processor.filter.services.input]
+  }
+}
+
+// Allowlist, as for the other sources: a metric that matches no name here is dropped. The request histograms
+// have one set of buckets per route, method and status, so they are most of the series.
+otelcol.processor.filter "services" {
+  error_mode = "ignore"
+  metrics {
+    metric = [
+      `not IsMatch(name, "^(http\\.server\\.request\\.duration|http\\.client\\.request\\.duration|db\\.client\\.connection\\.count|nodejs\\.eventloop\\.delay\\.p99|nodejs\\.eventloop\\.utilization|v8js\\.memory\\.heap\\.used|v8js\\.gc\\.duration)$")`,
+    ]
+  }
+  output {
+    metrics = [otelcol.processor.batch.services.input]
+  }
+}
+
+otelcol.processor.batch "services" {
+  output {
+    traces  = [otelcol.exporter.otlphttp.cloud.input]
+    logs    = [otelcol.exporter.otlphttp.cloud.input]
+    metrics = [otelcol.exporter.otlphttp.cloud.input]
+  }
 }
 
 // --- Host --------------------------------------------------------------------------------------------------
@@ -159,6 +214,13 @@ discovery.relabel "logs" {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(rmu-.+)"
     action        = "keep"
+  }
+  // The services that send their logs over OTLP are left out here, or every line would arrive twice. The list
+  // (a regular expression of container names) is empty when no service has telemetry on.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(" + coalesce(sys.env("RMU_MONITORING_OTLP_CONTAINERS"), "none") + ")"
+    action        = "drop"
   }
   rule {
     source_labels = ["__meta_docker_container_label_com_docker_compose_service"]

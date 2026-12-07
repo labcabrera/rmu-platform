@@ -10,7 +10,7 @@ Every RMU service is configured through environment variables that follow one na
 |Pattern |Meaning |Examples
 
 |`RMU_*`
-|Every application variable has the `RMU_` prefix. The exceptions are the conventional `PORT`, `LOG_LEVEL` and `DEBUG`, and the third-party images (`MONGO_*`, `POSTGRES_*`, `KC_*`, `KAFKA_UI_*`), which keep their own names.
+|Every application variable has the `RMU_` prefix. The exceptions are the conventional `PORT`, `LOG_LEVEL` and `DEBUG`, the third-party images (`MONGO_*`, `POSTGRES_*`, `KC_*`, `KAFKA_UI_*`), which keep their own names, and the standard `OTEL_*` variables of OpenTelemetry in the services that have it.
 |`RMU_KAFKA_BROKERS`, `PORT`
 
 |`*_URI`
@@ -60,6 +60,7 @@ The platform `.env` holds the inputs of `compose/*.yaml`, grouped in the same bl
 * `RMU_IAM_BASE_URI` (`http://rmu-keycloak:8080/sso`) and `RMU_IAM_REALM` build the Keycloak endpoints of the APIs. `RMU_IAM_ISSUER_URI` is the public issuer (`http://localhost/sso/realms/rmu`), and `RMU_IAM_AUDIENCE` (`rmu-api`) is the audience every API checks.
 * The Mongo connection strings are built from `MONGO_USER` and `MONGO_PASSWORD`.
 * `RMU_MFE_*` are the values that differ for the browser: `RMU_MFE_IAM_URI`, `RMU_MFE_IAM_CLIENT_ID`, `RMU_MFE_ASSETS_URI`, `RMU_MFE_MEDIA_URI`, `RMU_MFE_I18N_URI`. The remote and API paths of the MFEs are fixed gateway paths in `compose/mfes.yaml`.
+* `RMU_TELEMETRY_OTLP_URI` is where the services with OpenTelemetry (`rmu-api-core`) push traces, metrics and logs; compose passes it as `OTEL_EXPORTER_OTLP_ENDPOINT`. Empty, the default, turns telemetry off. `RMU_TELEMETRY_ENVIRONMENT` (`local`) is the `deployment.environment.name` of the service and `RMU_TELEMETRY_TRACES_RATIO` (`1`) the share of traces that is kept.
 * Tactical Board uses `RMU_MONGO_TACTICAL_BOARD_URI` for its board layouts and `RMU_API_TACTICAL_URI` for Tactical. The gateway exposes `/api/tactical-board/v1` for the board client.
 
 [[attack-tables-data]]
